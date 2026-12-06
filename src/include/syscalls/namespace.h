@@ -13,5 +13,6 @@ int _mknamespace(uint32_t namespace_type, uint64_t existing_id, bool clear_names
 int _rmnamespace(uint64_t namespace_id);
 int _chnamespace(uint64_t namespace_id);
 BufferFillResult _lsnamespace(uint64_t buf_size_elements, NamespaceInfo *buf);
+int _sendnamespace(uint64_t namespace_id, uint32_t pid);
 
 #endif

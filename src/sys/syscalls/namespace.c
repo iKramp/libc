@@ -32,3 +32,10 @@ BufferFillResult _lsnamespace(uint64_t buf_size_elements, NamespaceInfo *buf) {
     result.total_elements = ret.ret1;
     return result;
 }
+
+int _sendnamespace(uint64_t namespace_id, uint32_t pid) {
+    uint64_t syscall_index = get_mapped_syscalls()->namespace_pack + 4;
+    uint64_t ns = 0;
+    syscall_2ret ret = syscall2(syscall_index, ns, namespace_id, pid);
+    return ret.ret0;
+}
