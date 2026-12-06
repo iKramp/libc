@@ -40,6 +40,7 @@ typedef int sig_atomic_t;
 #define SIGSYS 31
 
 #define SIG_RECV_NAMESPACE 64
+#define SIG_USERWDATA 65
 
 void (*signal(int sig, void (*func)(int)))(int); 
 int raise(int sig);
