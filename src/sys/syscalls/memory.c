@@ -18,29 +18,36 @@ int _remove_region(uint64_t region_id) {
     return ret.ret0;
 }
 
-int _set_protection(uint64_t region_id, uint8_t permissions) {
+syscall_2ret _list_regions(MemoryRegionInfo *regions, uint64_t max_regions) {
     uint64_t syscall_index = get_mapped_syscalls()->memory_pack + 2;
+    uint64_t ns = 0;
+    syscall_2ret ret = syscall2(syscall_index, ns, (uint64_t)regions, max_regions);
+    return ret;
+}
+
+int _set_protection(uint64_t region_id, uint8_t permissions) {
+    uint64_t syscall_index = get_mapped_syscalls()->memory_pack + 3;
     uint64_t ns = 0;
     syscall_2ret ret = syscall2(syscall_index, ns, region_id, permissions);
     return ret.ret0;
 }
 
 int _mmap(uint64_t region_id, uint64_t address, uint64_t num_pages) {
-    uint64_t syscall_index = get_mapped_syscalls()->memory_pack + 3;
-    uint64_t ns = 0;
-    syscall_2ret ret = syscall3(syscall_index, ns, region_id, address, num_pages);
-    return ret.ret0;
-}
-
-int _munmap(uint64_t region_id, uint64_t address, uint64_t num_pages) {
     uint64_t syscall_index = get_mapped_syscalls()->memory_pack + 4;
     uint64_t ns = 0;
     syscall_2ret ret = syscall3(syscall_index, ns, region_id, address, num_pages);
     return ret.ret0;
 }
 
-syscall_2ret _clone_region(uint64_t region_id, uint64_t target_namespace_id, uint64_t new_region_address, uint8_t shared) {
+int _munmap(uint64_t region_id, uint64_t address, uint64_t num_pages) {
     uint64_t syscall_index = get_mapped_syscalls()->memory_pack + 5;
+    uint64_t ns = 0;
+    syscall_2ret ret = syscall3(syscall_index, ns, region_id, address, num_pages);
+    return ret.ret0;
+}
+
+syscall_2ret _clone_region(uint64_t region_id, uint64_t target_namespace_id, uint64_t new_region_address, uint8_t shared) {
+    uint64_t syscall_index = get_mapped_syscalls()->memory_pack + 6;
     uint64_t ns = 0;
     syscall_2ret ret = syscall4(syscall_index, ns, region_id, target_namespace_id, new_region_address, shared);
     return ret;
