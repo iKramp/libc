@@ -38,3 +38,10 @@ int _munmap(uint64_t region_id, uint64_t address, uint64_t num_pages) {
     syscall_2ret ret = syscall3(syscall_index, ns, region_id, address, num_pages);
     return ret.ret0;
 }
+
+syscall_2ret _clone_region(uint64_t region_id, uint64_t target_namespace_id, uint64_t new_region_address, uint8_t shared) {
+    uint64_t syscall_index = get_mapped_syscalls()->memory_pack + 5;
+    uint64_t ns = 0;
+    syscall_2ret ret = syscall4(syscall_index, ns, region_id, target_namespace_id, new_region_address, shared);
+    return ret;
+}

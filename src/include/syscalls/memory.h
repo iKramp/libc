@@ -41,5 +41,6 @@ int _remove_region(uint64_t region_id);
 int _set_protection(uint64_t region_id, uint8_t permissions);
 int _mmap(uint64_t region_id, uint64_t address, uint64_t num_pages);
 int _munmap(uint64_t region_id, uint64_t address, uint64_t num_pages);
+syscall_2ret _clone_region(uint64_t region_id, uint64_t target_namespace_id, uint64_t new_region_address, uint8_t shared);
 
 #endif
