@@ -2,6 +2,7 @@
 #include "sys/abi/exec_args.h"
 #include "sys/abi/namespace.h"
 #include "syscalls/namespace.h"
+#include "syscalls/memory.h"
 #include "syscalls/proc.h"
 #include <stdlib.h>
 #include <string.h>
@@ -9,7 +10,42 @@
 
 
 int clone() {
-    exit(561); //clone the stack
+    uint64_t rsp;
+
+    //read rsp
+    __asm__ volatile (
+        "mov %0, rsp"
+        : "=r"(rsp)
+    );
+
+    uint64_t n_regions = _list_regions(NULL, 0).ret1;
+    MemoryRegionInfo *regions = malloc(n_regions * sizeof(MemoryRegionInfo));
+    if (!regions) {
+        return -1;
+    }
+    _list_regions(regions, n_regions);
+
+    MemoryRegionInfo stack_region;
+
+    for (uint64_t i = 0; i < n_regions; i++) {
+        uint64_t region_start = regions[i].start_address;
+        uint64_t region_size = (1 << (regions[i].size_order * 9)) * 4096;
+        uint64_t region_end = region_start + region_size;
+        if (rsp >= regions[i].start_address && rsp < region_end) {
+            stack_region = regions[i];
+            break;
+        }
+    }
+    free(regions);
+
+    syscall_2ret clone_res = _clone_region(stack_region.id, 0, 0, false);
+    if (clone_res.ret0 == (uint64_t)-1) {
+        return -1;
+    }
+    uint64_t new_stack_region_ptr = clone_res.ret1;
+    
+
+
     char *name = "cloned proc, no name";
     uint64_t name_len = strlen(name);
 
@@ -65,6 +101,11 @@ int clone() {
     );
 
     if (is_child) {
+        __asm__ volatile (
+            "mov rsp, %0\n"
+            :
+            : "r"(new_stack_region_ptr)
+        );
         return 0;
     }
 
